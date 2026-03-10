@@ -1,130 +1,849 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AYSHA - Controle de Clientes</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DebtTrack — Gestão de Clientes</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #18181f;
+    --border: #2a2a35;
+    --accent: #e8ff47;
+    --accent3: #47cfff;
+    --text: #f0f0f5;
+    --muted: #6b6b80;
+    --danger: #ff4757;
+    --success: #2ecc71;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 20% 10%, rgba(232,255,71,0.05) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 90%, rgba(71,207,255,0.04) 0%, transparent 60%);
+  }
+
+  /* HEADER */
+  header {
+    background: rgba(17,17,24,0.9);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    padding: 0 24px;
+  }
+  .header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 64px;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 10px 0;
+  }
+  .logo {
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .logo span { color: var(--accent); }
+  .logo-dot {
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity:1; transform:scale(1); }
+    50% { opacity:0.5; transform:scale(0.8); }
+  }
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* BUTTONS */
+  .btn {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+  }
+  .btn-primary { background: var(--accent); color: #0a0a0f; }
+  .btn-primary:hover { background: #d4eb30; transform: translateY(-1px); box-shadow: 0 4px 20px rgba(232,255,71,0.3); }
+  .btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: var(--border); }
+  .btn-danger { background: rgba(255,71,87,0.12); color: var(--danger); border: 1px solid rgba(255,71,87,0.3); }
+  .btn-danger:hover { background: rgba(255,71,87,0.25); }
+  .btn-success { background: rgba(46,204,113,0.12); color: var(--success); border: 1px solid rgba(46,204,113,0.3); }
+  .btn-success:hover { background: rgba(46,204,113,0.25); }
+  .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+  .btn-xs { padding: 3px 8px; font-size: 0.72rem; }
+
+  /* MAIN */
+  main { max-width: 1100px; margin: 0 auto; padding: 28px 20px 60px; }
+
+  /* STATS */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+  .stat-card.s-total::before { background: linear-gradient(90deg, var(--accent), transparent); }
+  .stat-card.s-clientes::before { background: linear-gradient(90deg, var(--accent3), transparent); }
+  .stat-card.s-alto::before { background: linear-gradient(90deg, var(--danger), transparent); }
+  .stat-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; font-family: 'IBM Plex Mono', monospace; }
+  .stat-value { font-size: 1.6rem; font-weight: 800; line-height: 1; }
+  .stat-card.s-total .stat-value { color: var(--accent); }
+  .stat-card.s-clientes .stat-value { color: var(--accent3); }
+  .stat-card.s-alto .stat-value { color: var(--danger); }
+
+  /* ADD FORM */
+  .add-client-form {
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 24px;
+    display: none;
+    animation: slideDown 0.25s ease;
+  }
+  .add-client-form.open { display: block; }
+  @keyframes slideDown {
+    from { opacity:0; transform:translateY(-10px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+  .form-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+  .form-group { flex: 1; min-width: 200px; }
+  .form-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-input:focus { border-color: var(--accent); }
+  .form-input::placeholder { color: var(--muted); }
+  .form-label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.8px; }
+
+  /* TOOLBAR */
+  .toolbar { display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+  .search-wrap { flex: 1; min-width: 200px; position: relative; }
+  .search-wrap svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+  .search-input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem;
+    padding: 10px 14px 10px 40px;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--accent); }
+  .search-input::placeholder { color: var(--muted); }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 16px;
+    font-family: 'IBM Plex Mono', monospace;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* CARDS GRID */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 18px;
+  }
+
+  /* CLIENT CARD */
+  .client-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    animation: fadeIn 0.3s ease;
+  }
+  .client-card:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.4); }
+  .client-card.high-debt { border-color: rgba(255,71,87,0.5); box-shadow: 0 0 0 1px rgba(255,71,87,0.08); }
+  .client-card.high-debt:hover { box-shadow: 0 8px 30px rgba(255,71,87,0.2); }
+  @keyframes fadeIn {
+    from { opacity:0; transform:translateY(16px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+
+  .card-header { padding: 18px 20px 12px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .client-avatar {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 1.1rem; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--surface2), var(--border));
+    border: 1px solid var(--border);
+    color: var(--accent);
+  }
+  .client-card.high-debt .client-avatar { color: var(--danger); }
+  .client-info { flex: 1; min-width: 0; }
+  .client-name { font-size: 1rem; font-weight: 700; margin-bottom: 3px; word-break: break-word; }
+  .client-sub { font-size: 0.72rem; color: var(--muted); font-family: 'IBM Plex Mono', monospace; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .high-badge {
+    background: rgba(255,71,87,0.15);
+    color: var(--danger);
+    border: 1px solid rgba(255,71,87,0.3);
+    border-radius: 4px;
+    font-size: 0.63rem;
+    padding: 1px 5px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .card-debt { padding: 4px 20px 16px; }
+  .debt-amount { font-size: 2rem; font-weight: 800; line-height: 1; color: var(--accent); font-family: 'IBM Plex Mono', monospace; }
+  .client-card.high-debt .debt-amount { color: var(--danger); }
+  .debt-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-top: 2px; }
+
+  /* ADD DEBT */
+  .add-debt-row {
+    padding: 12px 16px;
+    background: var(--surface2);
+    border-top: 1px solid var(--border);
+    display: flex; gap: 8px; align-items: center;
+  }
+  .debt-input {
+    flex: 1; min-width: 0;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.9rem;
+    padding: 7px 10px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .debt-input:focus { border-color: var(--accent); }
+  .debt-input::placeholder { color: var(--muted); }
+
+  /* HISTORY */
+  .card-history { border-top: 1px solid var(--border); }
+  .history-toggle {
+    width: 100%; background: none; border: none;
+    padding: 10px 20px; color: var(--muted);
+    font-family: 'Syne', sans-serif; font-size: 0.8rem;
+    cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+    transition: color 0.2s, background 0.2s;
+  }
+  .history-toggle:hover { color: var(--text); background: rgba(255,255,255,0.02); }
+  .history-toggle .chevron { transition: transform 0.2s; }
+  .history-toggle.open .chevron { transform: rotate(180deg); }
+  .history-list { display: none; padding: 0 16px 12px; max-height: 220px; overflow-y: auto; }
+  .history-list.open { display: block; }
+  .history-list::-webkit-scrollbar { width: 4px; }
+  .history-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  .history-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+    gap: 8px;
+  }
+  .history-item:last-child { border-bottom: none; }
+  .history-amount { font-family: 'IBM Plex Mono', monospace; color: var(--accent); font-weight: 500; font-size: 0.85rem; flex-shrink: 0; }
+  .history-date { color: var(--muted); font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; flex: 1; text-align: right; }
+
+  /* CARD FOOTER */
+  .card-footer { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* EMPTY STATE */
+  .empty-state { text-align: center; padding: 80px 20px; color: var(--muted); }
+  .empty-state .icon { font-size: 3rem; margin-bottom: 16px; }
+  .empty-state h3 { font-size: 1.1rem; margin-bottom: 8px; color: var(--text); }
+  .empty-state p { font-size: 0.85rem; }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75); backdrop-filter: blur(8px);
+    z-index: 200; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 18px; padding: 28px; width: 100%; max-width: 420px;
+    animation: modalIn 0.25s ease;
+  }
+  @keyframes modalIn {
+    from { opacity:0; transform:scale(0.95); }
+    to { opacity:1; transform:scale(1); }
+  }
+  .modal h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 16px; }
+  .modal p { color: var(--muted); font-size: 0.88rem; line-height: 1.5; margin-bottom: 8px; }
+  .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+
+  /* TOAST */
+  .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 999; display: flex; flex-direction: column; gap: 8px; }
+  .toast {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 16px;
+    font-size: 0.84rem; display: flex; align-items: center; gap: 10px;
+    min-width: 220px; animation: toastIn 0.3s ease;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+  }
+  @keyframes toastIn {
+    from { opacity:0; transform:translateX(30px); }
+    to { opacity:1; transform:translateX(0); }
+  }
+  .toast.success { border-color: rgba(46,204,113,0.4); }
+  .toast.error { border-color: rgba(255,71,87,0.4); }
+  .toast-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+  .toast.success .toast-dot { background: var(--success); }
+  .toast.error .toast-dot { background: var(--danger); }
+
+  /* RESPONSIVE */
+  @media (max-width: 640px) {
+    .stats-bar { grid-template-columns: 1fr 1fr; }
+    .stats-bar .s-alto { grid-column: span 2; }
+    .cards-grid { grid-template-columns: 1fr; }
+    .stat-value { font-size: 1.35rem; }
+    .debt-amount { font-size: 1.65rem; }
+    .logo { font-size: 1.2rem; }
+  }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
 </head>
 <body>
-    <div class="container">
-        <!-- Cabeçalho -->
-        <header>
-            <h1>AYSHA</h1>
-            <div class="total-geral">
-                <p>Total Geral a Receber</p>
-                <h2 id="totalGeral">R$ 0,00</h2>
-            </div>
-        </header>
 
-        <!-- Botões principais -->
-        <div class="main-buttons">
-            <button class="btn-primary" onclick="mostrarAdicionarCliente()">
-                ➕ Adicionar Cliente
-            </button>
-            <button class="btn-secondary" onclick="mostrarProcurarCliente()">
-                🔍 Procurar Cliente
-            </button>
-        </div>
-
-        <!-- Lista de Clientes -->
-        <div id="listaClientes" class="clientes-container"></div>
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-dot"></div>
+      Debt<span>Track</span>
     </div>
-
-    <!-- Modal Adicionar Cliente -->
-    <div id="modalAdicionarCliente" class="modal">
-        <div class="modal-content">
-            <h3>Novo Cliente</h3>
-            <input type="text" id="nomeNovoCliente" placeholder="Nome do cliente" />
-            <div class="modal-buttons">
-                <button class="btn-primary" onclick="adicionarCliente()">Salvar</button>
-                <button class="btn-cancel" onclick="fecharModal('modalAdicionarCliente')">Cancelar</button>
-            </div>
-        </div>
+    <div class="header-actions">
+      <button class="btn btn-ghost btn-sm" onclick="exportBackup()">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Exportar
+      </button>
+      <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Importar
+        <input type="file" accept=".json" id="importInput" style="display:none" onchange="importBackup(event)">
+      </label>
+      <button class="btn btn-primary btn-sm" onclick="toggleAddForm()">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Adicionar Cliente
+      </button>
     </div>
+  </div>
+</header>
 
-    <!-- Modal Procurar Cliente -->
-    <div id="modalProcurarCliente" class="modal">
-        <div class="modal-content">
-            <h3>Procurar Cliente</h3>
-            <input type="text" id="campoBusca" placeholder="Digite o nome..." oninput="buscarCliente()" />
-            <div id="resultadosBusca" class="resultados-busca"></div>
-            <button class="btn-cancel" onclick="fecharModal('modalProcurarCliente')">Fechar</button>
-        </div>
+<!-- MAIN -->
+<main>
+
+  <!-- STATS -->
+  <div class="stats-bar">
+    <div class="stat-card s-total">
+      <div class="stat-label">Total em dívidas</div>
+      <div class="stat-value" id="statTotal">R$ 0,00</div>
     </div>
-
-    <!-- Modal Adicionar Dívida -->
-    <div id="modalAdicionarDivida" class="modal">
-        <div class="modal-content">
-            <h3>Nova Dívida</h3>
-            <input type="number" id="valorDivida" placeholder="Valor (R$)" step="0.01" />
-            <input type="text" id="anotacaoDivida" placeholder="O que foi comprado?" />
-            <div class="modal-buttons">
-                <button class="btn-primary" onclick="salvarNovaDivida()">Adicionar</button>
-                <button class="btn-cancel" onclick="fecharModal('modalAdicionarDivida')">Cancelar</button>
-            </div>
-        </div>
+    <div class="stat-card s-clientes">
+      <div class="stat-label">Clientes</div>
+      <div class="stat-value" id="statClientes">0</div>
     </div>
-
-    <!-- Modal Registrar Pagamento -->
-    <div id="modalPagamento" class="modal">
-        <div class="modal-content">
-            <h3>Registrar Pagamento</h3>
-            <p id="infoClientePagamento"></p>
-            <input type="number" id="valorPagamento" placeholder="Valor pago (R$)" step="0.01" />
-            <div class="modal-buttons">
-                <button class="btn-primary" onclick="registrarPagamento()">Confirmar</button>
-                <button class="btn-cancel" onclick="fecharModal('modalPagamento')">Cancelar</button>
-            </div>
-        </div>
+    <div class="stat-card s-alto">
+      <div class="stat-label">Dívidas altas (+R$100)</div>
+      <div class="stat-value" id="statAlto">0</div>
     </div>
+  </div>
 
-    <!-- Modal Detalhes do Cliente -->
-    <div id="modalDetalhesCliente" class="modal">
-        <div class="modal-content modal-detalhes">
-            <div class="header-detalhes">
-                <h3 id="nomeClienteDetalhes"></h3>
-                <button class="btn-fechar" onclick="fecharModal('modalDetalhesCliente')">✕</button>
-            </div>
-            <div class="total-cliente">
-                <p>Total devendo:</p>
-                <h2 id="totalClienteDetalhes">R$ 0,00</h2>
-            </div>
-            <div class="acoes-cliente">
-                <button class="btn-primary" onclick="event.stopPropagation(); mostrarAdicionarDividaCliente(event)">➕ Nova Dívida</button>
-                <button class="btn-secondary" onclick="event.stopPropagation(); mostrarPagamentoCliente(event)">💰 Pagamento</button>
-            </div>
-            <div id="listaDividas" class="lista-dividas"></div>
-        </div>
+  <!-- ADD CLIENT FORM -->
+  <div class="add-client-form" id="addClientForm">
+    <div class="form-label" style="margin-bottom:12px;">Novo cliente</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Nome</label>
+        <input type="text" id="newClientName" class="form-input" placeholder="Ex: João da Silva..." maxlength="60"
+          onkeydown="if(event.key==='Enter') confirmAddClient()">
+      </div>
+      <button class="btn btn-primary" onclick="confirmAddClient()">Salvar</button>
+      <button class="btn btn-ghost" onclick="toggleAddForm()">Cancelar</button>
     </div>
+  </div>
 
-    <!-- Scripts Firebase -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getFirestore, collection, getDocs, setDoc, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <div class="search-wrap">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input type="text" class="search-input" id="searchInput" placeholder="Pesquisar cliente pelo nome..." oninput="renderCards()">
+    </div>
+  </div>
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyAhTkjaJ-4mqu5mvDRKuh5E3rW3XlDRiOQ",
-            authDomain: "anota-cb2a3.firebaseapp.com",
-            projectId: "anota-cb2a3",
-            storageBucket: "anota-cb2a3.firebasestorage.app",
-            messagingSenderId: "992452628588",
-            appId: "1:992452628588:web:646c0598b4959a1da54849"
-        };
+  <!-- CARDS -->
+  <div class="section-title" id="listLabel">Clientes</div>
+  <div class="cards-grid" id="cardsGrid"></div>
+  <div class="empty-state" id="emptyState" style="display:none;">
+    <div class="icon">🧾</div>
+    <h3>Nenhum cliente cadastrado</h3>
+    <p>Clique em "Adicionar Cliente" para começar.</p>
+  </div>
 
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
+</main>
 
-        window.db = db;
-        window.setDoc = setDoc;
-        window.doc = doc;
-        window.collection = collection;
-        window.getDocs = getDocs;
-        window.deleteDoc = deleteDoc;
+<!-- MODAL EDITAR -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <h3>✏️ Editar valor</h3>
+    <label class="form-label">Novo valor (R$)</label>
+    <input type="number" step="0.01" min="0.01" id="editValueInput" class="form-input" placeholder="0,00"
+      onkeydown="if(event.key==='Enter') saveEditValue()">
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeEditModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveEditValue()">Salvar</button>
+    </div>
+  </div>
+</div>
 
-        // Carrega dados do Firebase quando iniciar
-        carregarDadosFirebase();
-    </script>
-    <script src="script.js"></script>
+<!-- MODAL QUITAR -->
+<div class="modal-overlay" id="quitarModal">
+  <div class="modal">
+    <h3>✅ Quitar dívida</h3>
+    <p>Isso vai zerar o saldo e limpar o histórico de <strong id="quitarClientName" style="color:var(--text)"></strong>.</p>
+    <p>Essa ação não pode ser desfeita.</p>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeQuitarModal()">Cancelar</button>
+      <button class="btn btn-success" onclick="confirmQuitar()">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EXCLUIR -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal">
+    <h3>🗑️ Excluir cliente</h3>
+    <p>Tem certeza que deseja excluir <strong id="deleteClientName" style="color:var(--text)"></strong>?</p>
+    <p>Todos os dados serão perdidos permanentemente.</p>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeDeleteModal()">Cancelar</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ═══════════════════════════════
+//  ESTADO E CONSTANTES
+// ═══════════════════════════════
+const HIGH_DEBT = 100;
+let clients = [];
+let editTarget = null;
+let quitarTarget = null;
+let deleteTarget = null;
+
+// ═══════════════════════════════
+//  LOCALSTORAGE
+// ═══════════════════════════════
+function save() {
+  localStorage.setItem('debttrack_v1', JSON.stringify(clients));
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem('debttrack_v1');
+    if (raw) clients = JSON.parse(raw);
+  } catch(e) { clients = []; }
+}
+
+// ═══════════════════════════════
+//  UTILITÁRIOS
+// ═══════════════════════════════
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+}
+
+function brl(v) {
+  return 'R$ ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function fmtDate(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' });
+}
+
+function initials(name) {
+  return name.trim().split(/\s+/).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+}
+
+function getClient(id) { return clients.find(c => c.id === id); }
+
+function totalDebt(client) {
+  return client.history.reduce((s, h) => s + h.value, 0);
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ═══════════════════════════════
+//  TOAST
+// ═══════════════════════════════
+function toast(msg, type = 'success') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.innerHTML = `<div class="toast-dot"></div><span>${esc(msg)}</span>`;
+  document.getElementById('toastContainer').appendChild(el);
+  setTimeout(() => {
+    el.style.transition = 'opacity 0.3s, transform 0.3s';
+    el.style.opacity = '0';
+    el.style.transform = 'translateX(30px)';
+    setTimeout(() => el.remove(), 350);
+  }, 3000);
+}
+
+// ═══════════════════════════════
+//  STATS
+// ═══════════════════════════════
+function updateStats() {
+  const total = clients.reduce((s, c) => s + totalDebt(c), 0);
+  const alto = clients.filter(c => totalDebt(c) >= HIGH_DEBT).length;
+  document.getElementById('statTotal').textContent = brl(total);
+  document.getElementById('statClientes').textContent = clients.length;
+  document.getElementById('statAlto').textContent = alto;
+}
+
+// ═══════════════════════════════
+//  ADD CLIENT FORM
+// ═══════════════════════════════
+function toggleAddForm() {
+  const form = document.getElementById('addClientForm');
+  const open = form.classList.toggle('open');
+  if (open) setTimeout(() => document.getElementById('newClientName').focus(), 60);
+  else document.getElementById('newClientName').value = '';
+}
+
+function confirmAddClient() {
+  const name = document.getElementById('newClientName').value.trim();
+  if (!name) { toast('Digite um nome!', 'error'); return; }
+  if (clients.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+    toast('Já existe um cliente com esse nome!', 'error'); return;
+  }
+  clients.push({ id: uid(), name, history: [] });
+  save();
+  document.getElementById('newClientName').value = '';
+  toggleAddForm();
+  renderCards();
+  toast('"' + name + '" adicionado!');
+}
+
+// ═══════════════════════════════
+//  ADD DEBT
+// ═══════════════════════════════
+function addDebt(clientId) {
+  const inp = document.getElementById('di_' + clientId);
+  const val = parseFloat(inp.value.replace(',', '.'));
+  if (!inp.value.trim() || isNaN(val) || val <= 0) {
+    toast('Informe um valor válido!', 'error'); return;
+  }
+  const c = getClient(clientId);
+  if (!c) return;
+  c.history.push({ id: uid(), value: val, date: new Date().toISOString() });
+  save();
+  inp.value = '';
+  renderCards();
+  toast('+' + brl(val) + ' adicionado para ' + c.name);
+}
+
+// ═══════════════════════════════
+//  QUITAR
+// ═══════════════════════════════
+function openQuitarModal(id) {
+  const c = getClient(id);
+  if (!c) return;
+  quitarTarget = id;
+  document.getElementById('quitarClientName').textContent = c.name;
+  document.getElementById('quitarModal').classList.add('open');
+}
+function closeQuitarModal() {
+  document.getElementById('quitarModal').classList.remove('open');
+  quitarTarget = null;
+}
+function confirmQuitar() {
+  const c = getClient(quitarTarget);
+  if (!c) return;
+  c.history = [];
+  save();
+  closeQuitarModal();
+  renderCards();
+  toast('Dívida de ' + c.name + ' foi quitada!');
+}
+
+// ═══════════════════════════════
+//  EXCLUIR
+// ═══════════════════════════════
+function openDeleteModal(id) {
+  const c = getClient(id);
+  if (!c) return;
+  deleteTarget = id;
+  document.getElementById('deleteClientName').textContent = c.name;
+  document.getElementById('deleteModal').classList.add('open');
+}
+function closeDeleteModal() {
+  document.getElementById('deleteModal').classList.remove('open');
+  deleteTarget = null;
+}
+function confirmDelete() {
+  const c = getClient(deleteTarget);
+  if (!c) return;
+  const name = c.name;
+  clients = clients.filter(x => x.id !== deleteTarget);
+  save();
+  closeDeleteModal();
+  renderCards();
+  toast('"' + name + '" excluído.');
+}
+
+// ═══════════════════════════════
+//  EDITAR HISTÓRICO
+// ═══════════════════════════════
+function openEditModal(clientId, histId) {
+  const c = getClient(clientId);
+  if (!c) return;
+  const item = c.history.find(h => h.id === histId);
+  if (!item) return;
+  editTarget = { clientId, histId };
+  document.getElementById('editValueInput').value = item.value;
+  document.getElementById('editModal').classList.add('open');
+  setTimeout(() => document.getElementById('editValueInput').select(), 60);
+}
+function closeEditModal() {
+  document.getElementById('editModal').classList.remove('open');
+  editTarget = null;
+}
+function saveEditValue() {
+  if (!editTarget) return;
+  const val = parseFloat(document.getElementById('editValueInput').value.replace(',', '.'));
+  if (isNaN(val) || val <= 0) { toast('Valor inválido!', 'error'); return; }
+  const c = getClient(editTarget.clientId);
+  if (!c) return;
+  const item = c.history.find(h => h.id === editTarget.histId);
+  if (!item) return;
+  item.value = val;
+  save();
+  closeEditModal();
+  renderCards();
+  toast('Valor atualizado!');
+}
+
+// ═══════════════════════════════
+//  TOGGLE HISTÓRICO
+// ═══════════════════════════════
+function toggleHistory(id) {
+  document.getElementById('hl_' + id).classList.toggle('open');
+  document.getElementById('ht_' + id).classList.toggle('open');
+}
+
+// ═══════════════════════════════
+//  BACKUP EXPORT / IMPORT
+// ═══════════════════════════════
+function exportBackup() {
+  const data = JSON.stringify({ version: 1, date: new Date().toISOString(), clients }, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'debttrack-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Backup exportado com sucesso!');
+}
+
+function importBackup(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!Array.isArray(data.clients)) throw new Error('formato inválido');
+      clients = data.clients;
+      save();
+      renderCards();
+      toast('Backup importado! ' + clients.length + ' clientes carregados.');
+    } catch {
+      toast('Arquivo inválido ou corrompido!', 'error');
+    }
+    e.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+// ═══════════════════════════════
+//  RENDER
+// ═══════════════════════════════
+function renderCards() {
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+  const list = clients.filter(c => c.name.toLowerCase().includes(q));
+  const grid = document.getElementById('cardsGrid');
+  const empty = document.getElementById('emptyState');
+  const label = document.getElementById('listLabel');
+
+  updateStats();
+
+  if (q) {
+    label.textContent = list.length + ' resultado' + (list.length !== 1 ? 's' : '') + ' para "' + q + '"';
+  } else {
+    label.textContent = 'Clientes (' + clients.length + ')';
+  }
+
+  if (list.length === 0) {
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+    if (q) {
+      empty.querySelector('h3').textContent = 'Nenhum resultado';
+      empty.querySelector('p').textContent = 'Tente pesquisar por outro nome.';
+    } else {
+      empty.querySelector('h3').textContent = 'Nenhum cliente cadastrado';
+      empty.querySelector('p').textContent = 'Clique em "Adicionar Cliente" para começar.';
+    }
+    return;
+  }
+
+  empty.style.display = 'none';
+  grid.innerHTML = list.map(c => buildCard(c)).join('');
+}
+
+function buildCard(c) {
+  const debt = totalDebt(c);
+  const isHigh = debt >= HIGH_DEBT;
+  const hasDebt = debt > 0;
+
+  const histRows = [...c.history].reverse().map(h =>
+    `<div class="history-item">
+      <span class="history-amount">${brl(h.value)}</span>
+      <span class="history-date">${fmtDate(h.date)}</span>
+      <button class="btn btn-ghost btn-xs" title="Editar valor" onclick="openEditModal('${esc(c.id)}','${esc(h.id)}')">✏️</button>
+    </div>`
+  ).join('');
+
+  return `
+  <div class="client-card${isHigh ? ' high-debt' : ''}">
+    <div class="card-header">
+      <div class="client-avatar">${esc(initials(c.name))}</div>
+      <div class="client-info">
+        <div class="client-name">${esc(c.name)}</div>
+        <div class="client-sub">
+          <span>${c.history.length} lançamento${c.history.length !== 1 ? 's' : ''}</span>
+          ${isHigh ? '<span class="high-badge">⚠ DÍVIDA ALTA</span>' : ''}
+        </div>
+      </div>
+    </div>
+    <div class="card-debt">
+      <div class="debt-amount">${brl(debt)}</div>
+      <div class="debt-label">Total devendo</div>
+    </div>
+    <div class="add-debt-row">
+      <input type="number" step="0.01" min="0.01" id="di_${esc(c.id)}"
+        class="debt-input" placeholder="Valor em R$..."
+        onkeydown="if(event.key==='Enter') addDebt('${esc(c.id)}')">
+      <button class="btn btn-primary btn-sm" onclick="addDebt('${esc(c.id)}')">
+        + Adicionar
+      </button>
+    </div>
+    ${c.history.length > 0 ? `
+    <div class="card-history">
+      <button class="history-toggle" id="ht_${esc(c.id)}" onclick="toggleHistory('${esc(c.id)}')">
+        <span>📋 Histórico (${c.history.length})</span>
+        <svg class="chevron" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="history-list" id="hl_${esc(c.id)}">${histRows}</div>
+    </div>` : ''}
+    <div class="card-footer">
+      ${hasDebt ? `<button class="btn btn-success btn-sm" onclick="openQuitarModal('${esc(c.id)}')">✅ Quitar dívida</button>` : ''}
+      <button class="btn btn-danger btn-sm" onclick="openDeleteModal('${esc(c.id)}')">🗑 Excluir</button>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════
+//  FECHAR COM ESC / CLICK FORA
+// ═══════════════════════════════
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', function(e) {
+    if (e.target === this) {
+      this.classList.remove('open');
+      editTarget = quitarTarget = deleteTarget = null;
+    }
+  });
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('open'));
+    editTarget = quitarTarget = deleteTarget = null;
+  }
+});
+
+// ═══════════════════════════════
+//  INIT
+// ═══════════════════════════════
+load();
+renderCards();
+</script>
 </body>
 </html>
